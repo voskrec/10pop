@@ -1,42 +1,34 @@
-import random
+import csv
 
 
-def create_numbers_file():
-    # Создаём файл с 10 случайными числами (по одному на строку)
-    with open("numbers.txt", "w", encoding="utf-8") as file:
-        for _ in range(10):
-            file.write(str(random.randint(1, 100)) + "\n")
-
-
-def process_numbers():
+def average_student_grades(filename):
     try:
-        with open("numbers.txt", "r", encoding="utf-8") as file:
-            nums = []
-            for line in file:
-                n = int(line.strip())
-                nums.append(n)
+        with open(filename, "r", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            grades = {}  # ФИО -> список оценок
 
-        if len(nums) != 0:
-            total = sum(nums)
-            average = total / len(nums)
+            for row in reader:
+                name = row["ФИО"]
+                grade = int(row["Оценка"])
+                if name not in grades:
+                    grades[name] = []
+                grades[name].append(grade)
 
-            with open("result.txt", "w", encoding="utf-8") as res_file:
-                res_file.write(f"Сумма: {total}\n")
-                res_file.write(f"Среднее арифметическое: {average}\n")
-
-            print("Результат успешно записан в result.txt")
-            print(f"Сумма: {total}, Среднее: {average}")
-        else:
-            print("Файл с числами пуст")
+            if len(grades) != 0:
+                print("Средний балл студентов:")
+                for name, marks in grades.items():
+                    avg = sum(marks) / len(marks)
+                    print(f"{name}: {avg:.2f}")
+            else:
+                print("В файле нет данных")
 
     except FileNotFoundError:
-        print("Файл numbers.txt не найден")
+        print("Файл не найден")
     except ValueError:
-        print("В файле есть нечисловые данные")
-    except Exception as e:
-        print(f"Произошла ошибка: {e}")
+        print("Оценка не является числом")
+    except KeyError:
+        print("В CSV нет нужных столбцов (ФИО, Предмет, Оценка)")
 
 
 # Запуск
-create_numbers_file()
-process_numbers()
+average_student_grades("students.csv")

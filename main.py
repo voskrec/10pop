@@ -1,34 +1,32 @@
-import csv
-
-
-def average_student_grades(filename):
+def analyze_logs(input_file, report_file):
     try:
-        with open(filename, "r", encoding="utf-8") as file:
-            reader = csv.DictReader(file)
-            grades = {}  # ФИО -> список оценок
+        # Словарь для подсчёта уровней логирования
+        stats = {"ERROR": 0, "WARNING": 0, "INFO": 0}
 
-            for row in reader:
-                name = row["ФИО"]
-                grade = int(row["Оценка"])
-                if name not in grades:
-                    grades[name] = []
-                grades[name].append(grade)
+        with open(input_file, "r", encoding="utf-8") as file:
+            for line in file:
+                for level in stats:
+                    if level in line:
+                        stats[level] += 1
 
-            if len(grades) != 0:
-                print("Средний балл студентов:")
-                for name, marks in grades.items():
-                    avg = sum(marks) / len(marks)
-                    print(f"{name}: {avg:.2f}")
-            else:
-                print("В файле нет данных")
+        # Вывод в консоль
+        print("Статистика логов:")
+        for level, count in stats.items():
+            print(f"{level}: {count}")
+
+        # Сохранение в report.txt
+        with open(report_file, "w", encoding="utf-8") as rep:
+            rep.write("Статистика логов:\n")
+            for level, count in stats.items():
+                rep.write(f"{level}: {count}\n")
+
+        print(f"Отчёт сохранён в {report_file}")
 
     except FileNotFoundError:
-        print("Файл не найден")
-    except ValueError:
-        print("Оценка не является числом")
-    except KeyError:
-        print("В CSV нет нужных столбцов (ФИО, Предмет, Оценка)")
+        print("Исходный лог-файл не найден")
+    except Exception as e:
+        print(f"Ошибка: {e}")
 
 
 # Запуск
-average_student_grades("students.csv")
+analyze_logs("log.txt", "report.txt")

@@ -1,41 +1,42 @@
-def filter_logs(input_file, output_file):
-    try:#пробуем запустить код
-#один файлл читаем другой перезаписываем
-        with open(input_file, "r", encoding="utf-8") as src, \
-             open(output_file, "w", encoding="utf-8") as dst:
-            count = 0
-            for line in src:
-                if "ERROR" in line:
-                    dst.write(line)
-                    count += 1
-        print(f"Готово! Найдено строк с ERROR: {count}. Записаны в {output_file}")
-#ловим ошибки
-    except FileNotFoundError:
-        print("Исходный лог-файл не найден")
-    except Exception as e:
-        print(f"Ошибка: {e}")
-# Запускdef safe_read(filename):
-    #пробуем запустить код
-    try:
-        with open(filename, "r", encoding="utf-8") as file:
-            #прочитанную строку добавляем в список
-            lines = []
-            for line in file:
-                clean_line = line.strip()
-                lines.append(clean_line)
-        return lines
-    #ловим ошибки
-    except FileNotFoundError:
-        print(f"Извините, файл '{filename}' не найден.")
-        return []
-    except PermissionError:
-        print(f"Извините, нет прав на чтение файла '{filename}'.")
-        return []
-    except Exception as e:
-        print(f"Не удалось прочитать файл: {e}")
-        return []
-# пробуем
-data = safe_read("some_file.txt")
-print("Получено строк:", len(data))
+# 1. Загружаем задачи из файла (если файла ещё нет — список пустой)
+try:
+    with open("tasks.txt", "r", encoding="utf-8") as file:
+        tasks = [line.strip() for line in file]
+except FileNotFoundError:
+    tasks = []
 
-filter_logs("log.txt", "errors.txt")
+
+# 2. Главный цикл программы
+while True:
+    print("\n1 - Показать задачи")
+    print("2 - Добавить задачу")
+    print("3 - Отметить выполненной")
+    print("0 - Выход")
+
+    choice = input("Выбери пункт: ")
+
+    if choice == "1":
+        for i in range(len(tasks)):
+            print(i + 1, tasks[i])
+
+    elif choice == "2":
+        text = input("Введите задачу: ")
+        tasks.append("[ ] " + text)
+
+    elif choice == "3":
+        for i in range(len(tasks)):
+            print(i + 1, tasks[i])
+        num = int(input("Номер выполненной задачи: "))
+        # заменяем "[ ]" на "[X]" только один раз в начале строки
+        tasks[num - 1] = tasks[num - 1].replace("[ ]", "[X]", 1)
+
+    elif choice == "0":
+        # Сохраняем все задачи обратно в файл
+        with open("tasks.txt", "w", encoding="utf-8") as file:
+            for task in tasks:
+                file.write(task + "\n")
+        print("Задачи сохранены. Выход.")
+        break
+
+    else:
+        print("Нет такого пункта!")

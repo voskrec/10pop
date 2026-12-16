@@ -14,5 +14,28 @@ def filter_logs(input_file, output_file):
         print("Исходный лог-файл не найден")
     except Exception as e:
         print(f"Ошибка: {e}")
-# Запуск
+# Запускdef safe_read(filename):
+    #пробуем запустить код
+    try:
+        with open(filename, "r", encoding="utf-8") as file:
+            #прочитанную строку добавляем в список
+            lines = []
+            for line in file:
+                clean_line = line.strip()
+                lines.append(clean_line)
+        return lines
+    #ловим ошибки
+    except FileNotFoundError:
+        print(f"Извините, файл '{filename}' не найден.")
+        return []
+    except PermissionError:
+        print(f"Извините, нет прав на чтение файла '{filename}'.")
+        return []
+    except Exception as e:
+        print(f"Не удалось прочитать файл: {e}")
+        return []
+# пробуем
+data = safe_read("some_file.txt")
+print("Получено строк:", len(data))
+
 filter_logs("log.txt", "errors.txt")
